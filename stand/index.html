@@ -7,18 +7,23 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Frank+Ruhl+Libre:wght@400&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#fff6ee; --ink:#2d2a26; --muted:#7a6a58; --accent:#d0703a; --gold:#c9a24a; --blue:#2f5d9e; --paper:#fbf3e4; --paper2:#efe2c9; --line:#b9a17c; }
+  :root { --bg:#fff6ee; --ink:#2d2a26; --muted:#7a6a58; --accent:#d0703a; --blue:#2f5d9e; }
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { height:100%; }
   body { font-family:'Rubik', sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
-  .stage { height:100vh; height:100dvh; display:grid; grid-template-columns: 1.25fr 1fr; gap:2vw; padding:3vh 3vw; align-items:center; }
+  .stage { height:100vh; height:100dvh; display:grid; grid-template-columns: 1.35fr 1fr; gap:2vw; padding:3vh 3vw; align-items:center; }
   .anim { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; min-height:0; }
-  svg#vase { width:100%; height:auto; max-height:72vh; }
-  .steps { display:flex; gap:1.2vw; margin-top:2vh; width:100%; justify-content:center; }
-  .step { flex:1; max-width:220px; text-align:center; padding:1.4vh .8vw; border-radius:18px; background:#fff; border:2px solid #f0dcc8; color:#b9a690; font-weight:500; font-size:clamp(15px,2vw,26px); transition:all .4s; }
-  .step b { display:block; font-size:1.5em; line-height:1.1; }
+  .view { position:relative; width:100%; aspect-ratio: 5 / 4; max-height:74vh; border-radius:22px; overflow:hidden; background:radial-gradient(ellipse at 40% 30%, #f7efe4 0%, #e9dccb 70%, #dccbb6 100%); box-shadow:0 14px 40px rgba(120,80,40,.18); }
+  .view canvas { position:absolute; inset:0; width:100% !important; height:100% !important; transition:opacity .9s; }
+  .view img.fallback { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  .view.nogl img.fallback { display:block; }
+  .caption { position:absolute; top:16px; right:0; left:0; text-align:center; pointer-events:none; }
+  .caption span { display:inline-block; background:rgba(255,250,243,.88); color:var(--ink); font-weight:500; font-size:clamp(15px,1.8vw,24px); padding:8px 18px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .steps { display:flex; gap:1.2vw; margin-top:2.2vh; width:100%; justify-content:center; }
+  .step { flex:1; max-width:220px; text-align:center; padding:1.2vh .8vw; border-radius:18px; background:#fff; border:2px solid #f0dcc8; color:#b9a690; font-weight:500; font-size:clamp(15px,1.9vw,25px); transition:all .6s; }
+  .step b { display:block; font-size:1.4em; line-height:1.1; }
   .step.on { color:#fff; background:var(--accent); border-color:var(--accent); transform:translateY(-4px) scale(1.04); box-shadow:0 10px 24px rgba(208,112,58,.35); }
   .info { text-align:center; display:flex; flex-direction:column; align-items:center; gap:2vh; }
   .eyebrow { color:var(--blue); font-weight:500; font-size:clamp(15px,1.8vw,24px); }
@@ -27,30 +32,38 @@
   .price { background:#fff; border-radius:20px; padding:1.6vh 1.6vw; border:2px solid #f0dcc8; min-width:40%; }
   .price .n { font-size:clamp(15px,1.7vw,24px); color:var(--muted); }
   .price .p { font-size:clamp(36px,5vw,76px); font-weight:800; color:var(--accent); line-height:1.05; }
-  .price.best { border-color:var(--accent); }
   .price .p small { font-size:.5em; font-weight:700; margin-inline-start:.12em; }
+  .price.best { border-color:var(--accent); }
   .incl { font-size:clamp(14px,1.6vw,22px); color:var(--muted); }
   .pay { display:flex; align-items:center; gap:1.4vw; background:#fff; border-radius:20px; padding:1.4vh 1.4vw; border:2px solid #f0dcc8; }
   .pay img { width:clamp(110px,13vw,200px); height:auto; display:block; }
   .pay div { text-align:right; font-size:clamp(15px,1.7vw,24px); line-height:1.4; }
   .pay strong { font-size:1.2em; }
   .fs { position:fixed; bottom:12px; left:12px; border:0; background:rgba(0,0,0,.06); color:var(--muted); border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; cursor:pointer; }
-  html.art body { background:transparent; } html.art .info, html.art .steps, html.art .fs { display:none; } html.art .stage { display:block; padding:0; height:auto; } html.art svg#vase { max-height:none; }
+  html.art body { background:transparent; } html.art .info, html.art .steps, html.art .fs, html.art .caption { display:none; }
+  html.art .stage { display:block; padding:0; height:auto; } html.art .view { border-radius:0; box-shadow:none; max-height:none; }
   @media (orientation: portrait) {
     body { overflow:auto; }
     .stage { grid-template-columns:1fr; height:auto; min-height:100dvh; padding:3vh 16px; }
-    svg#vase { max-height:46vh; }
+    .view { max-height:52vh; }
     .step { font-size:clamp(14px,3.6vw,26px); }
   }
 </style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
 </head>
 <body>
 <script>if (/[?&]art=1/.test(location.search)) document.documentElement.className = "art";</script>
 <main class="stage">
   <section class="anim" aria-label="שלבי הכנת האגרטל">
-    <svg id="vase" viewBox="0 0 600 500" role="img" aria-label="אנימציה: מקפלים דפים בספר, מכניסים פרחים ולוקחים הביתה"></svg>
+    <div class="view" id="view">
+      <img class="fallback" src="../sadna/vase.jpg" alt="אגרטל מקופל מספר ישן">
+      <div class="caption"><span id="cap">מקפלים כל דף בעדינות</span></div>
+    </div>
     <div class="steps">
-      <div class="step" id="s1"><b>1</b>מקפלים</div>
+      <div class="step on" id="s1"><b>1</b>מקפלים</div>
       <div class="step" id="s2"><b>2</b>מכניסים פרחים</div>
       <div class="step" id="s3"><b>3</b>לוקחים הביתה</div>
     </div>
@@ -71,135 +84,275 @@
 </main>
 <button class="fs" id="fs" type="button">מסך מלא</button>
 
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const view = document.getElementById("view");
+const params = new URLSearchParams(location.search);
+const FREEZE = params.has("t") ? parseFloat(params.get("t")) : null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+try { await Promise.race([document.fonts.load("19px 'Frank Ruhl Libre'"), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: FREEZE !== null });
+} catch (e) { view.classList.add("nogl"); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environmentIntensity = 0.3;
+
+const camera = new THREE.PerspectiveCamera(30, 1.25, 0.1, 50);
+function resize() {
+  const r = view.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8a6f55, 0.5));
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.0);
+sun.position.set(-2.2, 4.2, 3.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 3, bottom: -1, near: 0.5, far: 12 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 4;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffe2c4, 0.4); fill.position.set(3, 2, 2); scene.add(fill);
+
+// ---------- textures ----------
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  return t;
+}
+const WORDS = "והיא הלכה לאט לאורך השביל הישן שבין העצים וחשבה על כל הדברים שלא אמרה אז הרוח נשבה מן הים והאור נפל על הדפים כמו זהב ישן בכל ערב היו יושבים יחד ליד החלון ומספרים סיפורים על ימים אחרים על בית קטן בהרים ועל ספרים שנשמרו שנים רבות במדף העליון".split(" ");
+function pageTexture(seed) {
+  return canvasTex(512, 768, (g, w, h) => {
+    const grd = g.createRadialGradient(w * .55, h * .5, 60, w * .5, h * .5, h * .75);
+    grd.addColorStop(0, "#f3e6cc"); grd.addColorStop(1, "#dcc59c");
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(120,90,50,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+    g.fillStyle = "rgba(55,45,35,.82)"; g.font = "19px 'Frank Ruhl Libre', 'Times New Roman', serif";
+    g.direction = "rtl"; g.textAlign = "right";
+    let k = seed * 7;
+    for (let y = 70; y < h - 60; y += 25) {
+      let line = "", tries = 0;
+      while (g.measureText(line).width < w - 130 && tries++ < 30) line += WORDS[(k++) % WORDS.length] + " ";
+      g.fillText(line.trim(), w - 50, y);
+    }
+    g.font = "15px serif"; g.textAlign = "center"; g.fillText(String(40 + seed), w / 2, h - 30);
+  });
+}
+const pageTexs = [pageTexture(1), pageTexture(4), pageTexture(9)];
+const woodTex = canvasTex(1024, 512, (g, w, h) => {
+  g.fillStyle = "#b98a5e"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    const y = Math.random() * h, a = Math.random() * .12;
+    g.strokeStyle = Math.random() < .5 ? `rgba(90,55,25,${a})` : `rgba(235,200,160,${a})`;
+    g.lineWidth = 1 + Math.random() * 3; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .01 + i) * 4);
+    g.stroke();
+  }
+}, [2, 2]);
+
+// ---------- table + wall ----------
+const table = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshStandardMaterial({ map: woodTex, roughness: .55, metalness: 0 }));
+table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 10), new THREE.MeshStandardMaterial({ color: 0xe8d9c4, roughness: 1 }));
+wall.position.set(0, 4, -3.2); wall.receiveShadow = true; scene.add(wall);
+
+// ---------- book ----------
+const W = 0.95, H = 1.42;            // page width / height (spine = y axis, book stands on the table)
+const book = new THREE.Group(); scene.add(book);
+const coverMat = new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: .7 });
+for (const side of [1, -1]) {
+  const c = new THREE.Mesh(new THREE.BoxGeometry(W + .05, H + .06, .025), coverMat);
+  c.position.set(side * (W + .05) / 2, H / 2 + .0, -.03); c.castShadow = c.receiveShadow = true; book.add(c);
+  const blk = new THREE.Mesh(new THREE.BoxGeometry(W, H, .025), new THREE.MeshStandardMaterial({ color: 0xe6d3ae, roughness: .95 }));
+  blk.position.set(side * W / 2, H / 2 + .03, -.006); blk.receiveShadow = true; book.add(blk);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: pageTexs[side > 0 ? 0 : 2], roughness: .92 }));
+  top.position.set(side * W / 2, H / 2 + .03, .0075); top.receiveShadow = true; book.add(top);
+}
+book.position.y = 0.0;
+
+// ---------- folding pages ----------
+const SEGX = 22, SEGY = 32, PER_SIDE = 15;
+const NECK = .13;
+const BASE_Y = .03;
+const A_TOP = new THREE.Vector2(NECK, H), A_BOT = new THREE.Vector2(NECK, 0), B = new THREE.Vector2(W, H / 2);
+function foldInfo(a) {                              // fold line a -> B; n points to the flap side
+  const d = new THREE.Vector2().subVectors(B, a).normalize();
+  const n = new THREE.Vector2(-d.y, d.x);
+  if (new THREE.Vector2(W, a.y).sub(a).dot(n) < 0) n.negate();
+  const sgn = Math.sign(d.x * n.y - d.y * n.x);     // rotation sign that lifts the flap towards +z
+  return { a, d, n, sgn };
+}
+const FT = foldInfo(A_TOP), FB = foldInfo(A_BOT);
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clamp = v => Math.max(0, Math.min(1, v));
+
+function rotateAround(px, py, pz, f, ang) {        // Rodrigues around axis (d.x, d.y, 0) through a
+  const ax = f.d.x, ay = f.d.y;
+  const vx = px - f.a.x, vy = py - f.a.y, vz = pz;
+  const c = Math.cos(ang), s = Math.sin(ang), dot = vx * ax + vy * ay;
+  const cx = ay * vz, cy = -ax * vz, cz = ax * vy - ay * vx;
+  return [f.a.x + vx * c + cx * s + ax * dot * (1 - c), f.a.y + vy * c + cy * s + ay * dot * (1 - c), vz * c + cz * s];
+}
+
+const pages = [];
+for (let k = 0; k < PER_SIDE * 2; k++) {
+  const side = k % 2 === 0 ? 1 : -1, j = Math.floor(k / 2);
+  const geo = new THREE.PlaneGeometry(W, H, SEGX, SEGY);
+  geo.translate(W / 2, H / 2, 0);
+  if (side < 0) { const uv = geo.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, 1 - uv.getX(q)); }
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: pageTexs[k % 3], roughness: .9, side: THREE.DoubleSide }));
+  mesh.castShadow = mesh.receiveShadow = true; mesh.position.y = BASE_Y; book.add(mesh);
+  pages.push({
+    mesh, side, base: geo.attributes.position.array.slice(),
+    rest: .014 + (PER_SIDE - j) * .0022,
+    target: Math.PI / 2 - .05 - j * ((Math.PI / 2 - .05 - .88) / (PER_SIDE - 1))
+  });
+}
+// timeline: two slow pages, then a gentle time-lapse
+const T_START = 1.2, SLOW1 = 7.5, SLOW2 = 4.5, FAST = 2.2, GAP = .55;
+pages.forEach((p, k) => {
+  if (k === 0) { p.t0 = T_START; p.dur = SLOW1; }
+  else if (k === 1) { p.t0 = T_START + SLOW1; p.dur = SLOW2; }
+  else { p.t0 = T_START + SLOW1 + SLOW2 + (k - 2) * GAP; p.dur = FAST; }
+});
+const FOLD_END = pages[pages.length - 1].t0 + FAST;
+
+function posePage(p, L) {
+  const lift = ease(clamp(L / .22)), fTop = ease(clamp((L - .22) / .26)), fBot = ease(clamp((L - .48) / .26)), settle = ease(clamp((L - .74) / .26));
+  const mid = Math.min(p.target, .85);
+  const theta = p.rest + (mid - p.rest) * lift + (p.target - mid) * settle;
+  const curl = Math.sin(Math.PI * lift) * .08 * (1 - settle);   // paper bends while lifted
+  const arr = p.mesh.geometry.attributes.position.array, base = p.base;
+  const th = p.side > 0 ? theta : Math.PI - theta;
+  const ct = Math.cos(th), st = Math.sin(th);
+  for (let k = 0; k < arr.length; k += 3) {
+    let x = base[k], y = base[k + 1], z = curl * Math.pow(x / W, 2);
+    if (fTop > 0 && (x - FT.a.x) * FT.n.x + (y - FT.a.y) * FT.n.y > 0) { [x, y, z] = rotateAround(x, y, z, FT, FT.sgn * Math.PI * .985 * fTop); z += .004 * fTop; }
+    if (fBot > 0 && (base[k] - FB.a.x) * FB.n.x + (base[k + 1] - FB.a.y) * FB.n.y > 0) { [x, y, z] = rotateAround(x, y, z, FB, FB.sgn * Math.PI * .985 * fBot); z += .004 * fBot; }
+    const zz = p.side > 0 ? z : -z;                 // flaps always fold towards the viewer
+    arr[k] = x * ct - zz * st;
+    arr[k + 1] = y;
+    arr[k + 2] = x * st + zz * ct;
+  }
+  p.mesh.geometry.attributes.position.needsUpdate = true;
+  p.mesh.geometry.computeVertexNormals();
+}
+
+// ---------- bouquet (gypsophila + wheat) ----------
+const bouquet = new THREE.Group(); scene.add(bouquet);
+const stemMat = new THREE.MeshStandardMaterial({ color: 0x6d7d4e, roughness: .8 });
+const wheatMat = new THREE.MeshStandardMaterial({ color: 0xd9b773, roughness: .7 });
+const budMat = new THREE.MeshStandardMaterial({ color: 0xfffdf6, roughness: .9 });
+const buds = [];
+function stem(from, ctrl, to, r) {
+  const curve = new THREE.QuadraticBezierCurve3(from, ctrl, to);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 6), stemMat); m.castShadow = true; bouquet.add(m);
+  return curve;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 10; i++) {
+  const ang = (i / 10) * Math.PI * 2, spread = .12 + rnd() * .45;
+  const top = new THREE.Vector3(Math.cos(ang) * spread, H + .45 + rnd() * .5, Math.sin(ang) * spread * .45 + .06);
+  const c = stem(new THREE.Vector3(0, H * .5, .03), new THREE.Vector3(top.x * .25, H + .1, .04), top, .006);
+  for (let b = 0; b < 6; b++) {
+    const p0 = c.getPoint(.68 + b * .055);
+    const p1 = p0.clone().add(new THREE.Vector3(rnd() - .5, rnd() * .6 + .2, rnd() - .5).normalize().multiplyScalar(.08 + rnd() * .1));
+    stem(p0, p0.clone().lerp(p1, .5).add(new THREE.Vector3(0, .02, 0)), p1, .0028);
+    for (let q = 0; q < 10; q++) buds.push(p1.clone().add(new THREE.Vector3((rnd() - .5) * .08, (rnd() - .3) * .05, (rnd() - .5) * .08)));
+  }
+}
+const budMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.011, 8, 6), budMat, buds.length);
+const M4 = new THREE.Matrix4();
+buds.forEach((p, i) => { const s = .7 + rnd() * .6; M4.makeScale(s, s, s).setPosition(p); budMesh.setMatrixAt(i, M4); });
+budMesh.castShadow = true; bouquet.add(budMesh);
+const grainGeo = new THREE.SphereGeometry(.018, 8, 6); grainGeo.scale(.65, 1.6, .65);
+for (const sx of [-1, 1]) {
+  const top = new THREE.Vector3(sx * .45, H + .75, .02);
+  const c = stem(new THREE.Vector3(0, H * .5, .03), new THREE.Vector3(sx * .08, H + .25, .04), top, .007);
+  for (let g = 0; g < 26; g++) {
+    const u = .8 + (g / 26) * .2, p = c.getPoint(u), tan = c.getTangent(u);
+    const gr = new THREE.Mesh(grainGeo, wheatMat);
+    gr.position.copy(p).add(new THREE.Vector3((g % 2 ? 1 : -1) * .014, 0, 0));
+    gr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    gr.rotateZ((g % 2 ? 1 : -1) * .35); gr.castShadow = true; bouquet.add(gr);
+  }
+}
+bouquet.visible = false;
+
+// ---------- timeline ----------
+const FLOW_START = FOLD_END + 1.0, FLOW_END = FLOW_START + 5.5;
+const END_START = FLOW_END + .3, LOOP = END_START + 7.5;
+const cap = document.getElementById("cap");
+const steps = ["s1", "s2", "s3"].map(id => document.getElementById(id));
+function setStep(n, text) {
+  steps.forEach((s, i) => s.classList.toggle("on", i === n));
+  if (cap.textContent !== text) cap.textContent = text;
+}
+
+function render(t) {
+  for (const p of pages) {
+    const L = clamp((t - p.t0) / p.dur);
+    if (p.lastL !== L) { posePage(p, L); p.lastL = L; }
+  }
+  const f = ease(clamp((t - FLOW_START) / 4.2));
+  bouquet.visible = t > FLOW_START;
+  bouquet.position.y = (1 - f) * 1.6;
+  bouquet.rotation.z = (1 - f) * .1 + Math.sin(t * .8) * .008 * f;
+
+  const orbit = t > END_START ? ease(clamp((t - END_START) / 6.5)) : 0;
+  const ang = Math.sin(t * .11) * .07 + Math.sin(orbit * Math.PI) * .5;
+  const zoom = .35 * Math.sin(Math.PI * clamp((t - T_START) / (SLOW1 + SLOW2)));
+  const flowerF = ease(clamp((t - FLOW_START) / 5));
+  const dist = 4.85 - zoom + .45 * flowerF;
+  const lookY = .74 + .36 * flowerF;
+  camera.position.set(Math.sin(ang) * dist, 1.45 + lookY * .3, Math.cos(ang) * dist);
+  camera.lookAt(0, lookY, 0);
+
+  if (t < FOLD_END + .5) setStep(0, t < T_START + SLOW1 ? "מקפלים כל דף בעדינות" : "דף אחרי דף…");
+  else if (t < END_START) setStep(1, "מכניסים פרחים");
+  else setStep(2, "לוקחים הביתה ❤️");
+
+  renderer.domElement.style.opacity = t > LOOP - 1 ? 0 : 1;
+  renderer.render(scene, camera);
+}
+
+const t0 = performance.now();
+function frame(now) {
+  const t = FREEZE !== null ? FREEZE : reduce ? LOOP - 3 : ((now - t0) / 1000) % LOOP;
+  render(t);
+  if (FREEZE === null && !reduce) requestAnimationFrame(frame);
+  else {
+    document.body.dataset.ready = "1";
+    if (FREEZE !== null) {                           // still frame (used for print previews): swap the canvas for an image
+      const img = new Image(); img.src = renderer.domElement.toDataURL("image/png");
+      img.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+      renderer.domElement.style.display = "none"; view.prepend(img);
+    }
+  }
+}
+requestAnimationFrame(frame);
+window.__LOOP = LOOP;
+</script>
 <script>
-(function () {
-  var NS = "http://www.w3.org/2000/svg";
-  var svg = document.getElementById("vase");
-  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
-
-  var CX = 300, TOP = 170, BOT = 450, HALF = 190;
-  var Y = [TOP, TOP, TOP + 70, 310, BOT - 55, BOT, BOT];   // y of the 7 outline points
-
-  // book cover + static pages with text lines
-  el("rect", { x: CX - HALF - 10, y: TOP - 4, width: 2 * HALF + 20, height: BOT - TOP + 16, rx: 6, fill: "#3b3530" });
-  [-1, 1].forEach(function (s) {
-    var x = s < 0 ? CX - HALF : CX;
-    el("rect", { x: x, y: TOP, width: HALF, height: BOT - TOP, fill: "#fbf3e4", stroke: "#d9c7a6" });
-    for (var i = 0; i < 13; i++) {
-      var ly = TOP + 28 + i * 20, w = HALF - 44 - (i % 3) * 14;
-      el("line", { x1: s < 0 ? CX - 22 : CX + 22, x2: s < 0 ? CX - 22 - w : CX + 22 + w, y1: ly, y2: ly, stroke: "#d8c9b0", "stroke-width": 3, "stroke-linecap": "round" });
-    }
-  });
-  el("line", { x1: CX, x2: CX, y1: TOP, y2: BOT, stroke: "#c8b28c", "stroke-width": 2 });
-
-  // folding pages: outer (widest) first, then narrower ones on top
-  var PER = 12, pages = [];
-  var gPages = el("g", {});
-  for (var k = PER - 1; k >= 0; k--) {
-    [1, -1].forEach(function (s) {
-      var neck = 6 + k * 3.4, bulge = neck + 34 + k * 8;
-      var flat = [0, HALF, HALF, HALF, HALF, HALF, 0];
-      var fold = [0, neck, neck, bulge, neck, neck, 0];
-      var p = el("polygon", { fill: "#fbf3e4", stroke: "#b9a17c", "stroke-width": 1.4, "stroke-linejoin": "round", opacity: 0 }, gPages);
-      pages.push({ el: p, s: s, flat: flat, fold: fold });
-    });
-  }
-  function setPage(pg, t) {
-    var pts = [];
-    for (var i = 0; i < 7; i++) {
-      var x = pg.flat[i] + (pg.fold[i] - pg.flat[i]) * t;
-      pts.push((CX + pg.s * x).toFixed(1) + "," + Y[i]);
-    }
-    pg.el.setAttribute("points", pts.join(" "));
-    var shade = Math.sin(Math.PI * t);                      // darker mid-fold, like a turning page
-    pg.el.setAttribute("fill", "rgb(" + Math.round(251 - 26 * shade) + "," + Math.round(243 - 30 * shade) + "," + Math.round(228 - 40 * shade) + ")");
-  }
-
-  // flowers
-  var gFlowers = el("g", {});
-  var stems = [], blooms = [];
-  var F = [
-    { x: CX - 70, h: 120, lean: -40, c: "#f3b6a4" }, { x: CX - 40, h: 150, lean: -18, c: "#ffffff" },
-    { x: CX - 10, h: 165, lean: -4, c: "#e98a6b" },  { x: CX + 12, h: 172, lean: 6, c: "#ffffff" },
-    { x: CX + 40, h: 150, lean: 22, c: "#f6d27a" },  { x: CX + 68, h: 118, lean: 42, c: "#f3b6a4" },
-    { x: CX - 25, h: 135, lean: -30, c: "#ffffff" }, { x: CX + 28, h: 132, lean: 30, c: "#ffffff" }
-  ];
-  F.forEach(function (f) {
-    var x2 = f.x + f.lean, y2 = TOP + 10 - f.h;
-    var d = "M" + f.x + "," + (TOP + 40) + " Q" + (f.x + f.lean * 0.2) + "," + (TOP - f.h * 0.4) + " " + x2 + "," + y2;
-    var st = el("path", { d: d, fill: "none", stroke: "#6f8f5a", "stroke-width": 3, "stroke-linecap": "round" }, gFlowers);
-    var len = st.getTotalLength(); st.style.strokeDasharray = len; st.style.strokeDashoffset = len; stems.push({ el: st, len: len });
-    var b = el("g", { transform: "translate(" + x2 + "," + y2 + ") scale(0)" }, gFlowers);
-    for (var i = 0; i < 6; i++) {
-      var a = i * Math.PI / 3;
-      el("circle", { cx: (Math.cos(a) * 9).toFixed(1), cy: (Math.sin(a) * 9).toFixed(1), r: 8, fill: f.c, stroke: "#d9b9a0", "stroke-width": 1 }, b);
-    }
-    el("circle", { cx: 0, cy: 0, r: 5.5, fill: "#e0a93b" }, b);
-    blooms.push({ el: b, x: x2, y: y2 });
-  });
-  // gypsophila dots
-  var dots = [];
-  for (var i = 0; i < 40; i++) {
-    var dx = CX + (Math.random() - 0.5) * 230, dy = TOP - 40 - Math.random() * 120;
-    dots.push(el("circle", { cx: dx.toFixed(1), cy: dy.toFixed(1), r: (2 + Math.random() * 2.5).toFixed(1), fill: "#fff", stroke: "#e2d4bf", "stroke-width": .8, opacity: 0 }, gFlowers));
-  }
-  // move flowers behind the folded pages so stems come out of the vase
-  svg.insertBefore(gFlowers, gPages);
-
-  // step 3: heart + sparkles
-  var gEnd = el("g", { opacity: 0 });
-  var heart = el("path", { d: "M0,10 C-22,-12 -40,8 0,36 C40,8 22,-12 0,10 Z", fill: "#d0703a", transform: "translate(" + (CX + 210) + ",70) scale(1.3)" }, gEnd);
-  var sparks = [[90, 120], [520, 200], [70, 330], [540, 400], [480, 60]].map(function (p) {
-    return el("path", { d: "M0,-14 L4,-4 L14,0 L4,4 L0,14 L-4,4 L-14,0 L-4,-4 Z", fill: "#c9a24a", transform: "translate(" + p[0] + "," + p[1] + ")" }, gEnd);
-  });
-
-  var steps = [document.getElementById("s1"), document.getElementById("s2"), document.getElementById("s3")];
-  function setStep(n) { steps.forEach(function (s, i) { s.classList.toggle("on", i === n); }); }
-
-  // timeline (seconds)
-  var FOLD_EACH = 0.42, FOLD_GAP = 0.2;
-  var FOLD_END = 0.6 + pages.length * FOLD_GAP + FOLD_EACH;  // ~6s
-  var FLOW_START = FOLD_END + 0.3, FLOW_END = FLOW_START + 3.2;
-  var END_START = FLOW_END + 0.2, LOOP = END_START + 3.8;
-  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-  function back(t) { var c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
-
-  var t0 = performance.now();
-  var FREEZE = new URLSearchParams(location.search).get("t"); FREEZE = FREEZE === null ? null : parseFloat(FREEZE);
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function frame(now) {
-    var t = FREEZE !== null ? FREEZE : reduce ? END_START + 1 : ((now - t0) / 1000) % LOOP;
-    var fadeOut = t > LOOP - 0.6 ? 1 - (t - (LOOP - 0.6)) / 0.6 : 1;
-    gPages.setAttribute("opacity", fadeOut); gFlowers.setAttribute("opacity", fadeOut);
-
-    pages.forEach(function (pg, i) {
-      var local = clamp((t - 0.6 - i * FOLD_GAP) / FOLD_EACH);
-      pg.el.setAttribute("opacity", t < 0.6 + i * FOLD_GAP ? 0 : 1);
-      setPage(pg, ease(local));
-    });
-    stems.forEach(function (s, i) {
-      var local = clamp((t - FLOW_START - i * 0.18) / 1.2);
-      s.el.style.strokeDashoffset = s.len * (1 - ease(local));
-    });
-    blooms.forEach(function (b, i) {
-      var local = clamp((t - FLOW_START - 1.0 - i * 0.18) / 0.6);
-      b.el.setAttribute("transform", "translate(" + b.x + "," + b.y + ") scale(" + (local ? back(local) : 0).toFixed(3) + ")");
-    });
-    dots.forEach(function (d, i) { d.setAttribute("opacity", clamp((t - FLOW_START - 1.6 - i * 0.03) / 0.3)); });
-
-    var e = clamp((t - END_START) / 0.5) * fadeOut;
-    gEnd.setAttribute("opacity", e);
-    var pulse = 1.3 + 0.12 * Math.sin((t - END_START) * 6);
-    heart.setAttribute("transform", "translate(" + (CX + 210) + ",70) scale(" + (e ? pulse : 1.3).toFixed(3) + ")");
-    sparks.forEach(function (sp, i) { sp.setAttribute("opacity", 0.5 + 0.5 * Math.sin((t - END_START) * 5 + i)); });
-
-    setStep(t < FOLD_END ? 0 : t < END_START ? 1 : 2);
-    if (!reduce && FREEZE === null) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  // full screen + keep the screen awake at the stand
   var fs = document.getElementById("fs");
   fs.addEventListener("click", function () {
     var d = document.documentElement;
@@ -208,7 +361,6 @@
   });
   function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} }
   wake(); document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
-})();
 </script>
 </body>
 </html>
