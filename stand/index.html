@@ -60,7 +60,7 @@
   <section class="anim" aria-label="שלבי הכנת האגרטל">
     <div class="view" id="view">
       <img class="fallback" src="../sadna/vase.jpg" alt="אגרטל מקופל מספר ישן">
-      <div class="caption"><span id="cap">מקפלים כל דף בעדינות</span></div>
+      <div class="caption"><span id="cap">מקפלים דף אחרי דף…</span></div>
     </div>
     <div class="steps">
       <div class="step on" id="s1"><b>1</b>מקפלים</div>
@@ -228,12 +228,8 @@ for (let k = 0; k < PER_SIDE * 2; k++) {
   });
 }
 // timeline: two slow pages, then a gentle time-lapse
-const T_START = 1.2, SLOW1 = 7.5, SLOW2 = 4.5, FAST = 2.2, GAP = .55;
-pages.forEach((p, k) => {
-  if (k === 0) { p.t0 = T_START; p.dur = SLOW1; }
-  else if (k === 1) { p.t0 = T_START + SLOW1; p.dur = SLOW2; }
-  else { p.t0 = T_START + SLOW1 + SLOW2 + (k - 2) * GAP; p.dur = FAST; }
-});
+const T_START = .6, FAST = 2.2, GAP = .55;     // straight into the page-after-page fold
+pages.forEach((p, k) => { p.t0 = T_START + k * GAP; p.dur = FAST; });
 const FOLD_END = pages[pages.length - 1].t0 + FAST;
 
 function posePage(p, L) {
@@ -320,14 +316,14 @@ function render(t) {
 
   const orbit = t > END_START ? ease(clamp((t - END_START) / 6.5)) : 0;
   const ang = Math.sin(t * .11) * .07 + Math.sin(orbit * Math.PI) * .5;
-  const zoom = .35 * Math.sin(Math.PI * clamp((t - T_START) / (SLOW1 + SLOW2)));
+  const zoom = .2 * Math.sin(Math.PI * clamp((t - T_START) / (FOLD_END - T_START)));
   const flowerF = ease(clamp((t - FLOW_START) / 5));
   const dist = 4.85 - zoom + .45 * flowerF;
   const lookY = .74 + .36 * flowerF;
   camera.position.set(Math.sin(ang) * dist, 1.45 + lookY * .3, Math.cos(ang) * dist);
   camera.lookAt(0, lookY, 0);
 
-  if (t < FOLD_END + .5) setStep(0, t < T_START + SLOW1 ? "מקפלים כל דף בעדינות" : "דף אחרי דף…");
+  if (t < FOLD_END + .5) setStep(0, "מקפלים דף אחרי דף…");
   else if (t < END_START) setStep(1, "מכניסים פרחים");
   else setStep(2, "לוקחים הביתה ❤️");
 
