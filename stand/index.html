@@ -28,6 +28,7 @@
   .info { text-align:center; display:flex; flex-direction:column; align-items:center; gap:2vh; }
   .eyebrow { color:var(--blue); font-weight:500; font-size:clamp(15px,1.8vw,24px); }
   h1 { font-size:clamp(30px,4.4vw,64px); font-weight:800; line-height:1.1; }
+  h1 .quick { display:block; color:var(--accent); font-size:.62em; margin-top:.25em; }
   .prices { display:flex; gap:1.2vw; width:100%; justify-content:center; }
   .price { background:#fff; border-radius:20px; padding:1.6vh 1.6vw; border:2px solid #f0dcc8; min-width:40%; }
   .price .n { font-size:clamp(15px,1.7vw,24px); color:var(--muted); }
@@ -64,13 +65,13 @@
     <div class="caption"><span id="cap">מקפלים דף אחרי דף…</span></div>
     <div class="steps">
       <div class="step on" id="s1"><b>1</b>מקפלים</div>
-      <div class="step" id="s2"><b>2</b>מכניסים פרחים</div>
+      <div class="step" id="s2"><b>2</b>מקשטים בפרחים</div>
       <div class="step" id="s3"><b>3</b>לוקחים הביתה</div>
     </div>
   </section>
   <section class="info">
     <div class="eyebrow">🕎 חנוכה בנינא · Lilou Books</div>
-    <h1>מכינים אגרטל<br>מספר ישן</h1>
+    <h1>מכינים אגרטל<br>מספר ישן<span class="quick">תוך 15 דקות ⏱️</span></h1>
     <div class="prices">
       <div class="price"><div class="n">אגרטל אחד</div><div class="p">65<small>₪</small></div></div>
       <div class="price best"><div class="n">2 אגרטלים</div><div class="p">100<small>₪</small></div></div>
@@ -324,7 +325,7 @@ function render(t) {
   camera.lookAt(0, lookY, 0);
 
   if (t < FOLD_END + .5) setStep(0, "מקפלים דף אחרי דף…");
-  else if (t < END_START) setStep(1, "מכניסים פרחים");
+  else if (t < END_START) setStep(1, "מקשטים בפרחים");
   else setStep(2, "לוקחים הביתה ❤️");
 
   renderer.domElement.style.opacity = t > LOOP - 1 ? 0 : 1;
