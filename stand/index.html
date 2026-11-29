@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אגרטל מספר ישן | Lilou Books</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff6ee; --ink:#2d2a26; --muted:#7a6a58; --accent:#d0703a; --gold:#c9a24a; --blue:#2f5d9e; --paper:#fbf3e4; --paper2:#efe2c9; --line:#b9a17c; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body { font-family:'Rubik', sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
+  .stage { height:100vh; height:100dvh; display:grid; grid-template-columns: 1.25fr 1fr; gap:2vw; padding:3vh 3vw; align-items:center; }
+  .anim { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; min-height:0; }
+  svg#vase { width:100%; height:auto; max-height:72vh; }
+  .steps { display:flex; gap:1.2vw; margin-top:2vh; width:100%; justify-content:center; }
+  .step { flex:1; max-width:220px; text-align:center; padding:1.4vh .8vw; border-radius:18px; background:#fff; border:2px solid #f0dcc8; color:#b9a690; font-weight:500; font-size:clamp(15px,2vw,26px); transition:all .4s; }
+  .step b { display:block; font-size:1.5em; line-height:1.1; }
+  .step.on { color:#fff; background:var(--accent); border-color:var(--accent); transform:translateY(-4px) scale(1.04); box-shadow:0 10px 24px rgba(208,112,58,.35); }
+  .info { text-align:center; display:flex; flex-direction:column; align-items:center; gap:2vh; }
+  .eyebrow { color:var(--blue); font-weight:500; font-size:clamp(15px,1.8vw,24px); }
+  h1 { font-size:clamp(30px,4.4vw,64px); font-weight:800; line-height:1.1; }
+  .prices { display:flex; gap:1.2vw; width:100%; justify-content:center; }
+  .price { background:#fff; border-radius:20px; padding:1.6vh 1.6vw; border:2px solid #f0dcc8; min-width:40%; }
+  .price .n { font-size:clamp(15px,1.7vw,24px); color:var(--muted); }
+  .price .p { font-size:clamp(36px,5vw,76px); font-weight:800; color:var(--accent); line-height:1.05; }
+  .price.best { border-color:var(--accent); }
+  .price .p small { font-size:.5em; font-weight:700; margin-inline-start:.12em; }
+  .incl { font-size:clamp(14px,1.6vw,22px); color:var(--muted); }
+  .pay { display:flex; align-items:center; gap:1.4vw; background:#fff; border-radius:20px; padding:1.4vh 1.4vw; border:2px solid #f0dcc8; }
+  .pay img { width:clamp(110px,13vw,200px); height:auto; display:block; }
+  .pay div { text-align:right; font-size:clamp(15px,1.7vw,24px); line-height:1.4; }
+  .pay strong { font-size:1.2em; }
+  .fs { position:fixed; bottom:12px; left:12px; border:0; background:rgba(0,0,0,.06); color:var(--muted); border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; cursor:pointer; }
+  html.art body { background:transparent; } html.art .info, html.art .steps, html.art .fs { display:none; } html.art .stage { display:block; padding:0; height:auto; } html.art svg#vase { max-height:none; }
+  @media (orientation: portrait) {
+    body { overflow:auto; }
+    .stage { grid-template-columns:1fr; height:auto; min-height:100dvh; padding:3vh 16px; }
+    svg#vase { max-height:46vh; }
+    .step { font-size:clamp(14px,3.6vw,26px); }
+  }
+</style>
+</head>
+<body>
+<script>if (/[?&]art=1/.test(location.search)) document.documentElement.className = "art";</script>
+<main class="stage">
+  <section class="anim" aria-label="שלבי הכנת האגרטל">
+    <svg id="vase" viewBox="0 0 600 500" role="img" aria-label="אנימציה: מקפלים דפים בספר, מכניסים פרחים ולוקחים הביתה"></svg>
+    <div class="steps">
+      <div class="step" id="s1"><b>1</b>מקפלים</div>
+      <div class="step" id="s2"><b>2</b>מכניסים פרחים</div>
+      <div class="step" id="s3"><b>3</b>לוקחים הביתה</div>
+    </div>
+  </section>
+  <section class="info">
+    <div class="eyebrow">🕎 חנוכה בנינא · Lilou Books</div>
+    <h1>מכינים אגרטל<br>מספר ישן</h1>
+    <div class="prices">
+      <div class="price"><div class="n">אגרטל אחד</div><div class="p">65<small>₪</small></div></div>
+      <div class="price best"><div class="n">2 אגרטלים</div><div class="p">100<small>₪</small></div></div>
+    </div>
+    <div class="incl">כולל ספר, פרחים וכל החומרים · ילדים והורים</div>
+    <div class="pay">
+      <img src="pay-qr.png" alt="QR לתשלום">
+      <div><strong>סורקים ומשלמים</strong><br>באשראי בטלפון<br>או במזומן בדוכן</div>
+    </div>
+  </section>
+</main>
+<button class="fs" id="fs" type="button">מסך מלא</button>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("vase");
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+
+  var CX = 300, TOP = 170, BOT = 450, HALF = 190;
+  var Y = [TOP, TOP, TOP + 70, 310, BOT - 55, BOT, BOT];   // y of the 7 outline points
+
+  // book cover + static pages with text lines
+  el("rect", { x: CX - HALF - 10, y: TOP - 4, width: 2 * HALF + 20, height: BOT - TOP + 16, rx: 6, fill: "#3b3530" });
+  [-1, 1].forEach(function (s) {
+    var x = s < 0 ? CX - HALF : CX;
+    el("rect", { x: x, y: TOP, width: HALF, height: BOT - TOP, fill: "#fbf3e4", stroke: "#d9c7a6" });
+    for (var i = 0; i < 13; i++) {
+      var ly = TOP + 28 + i * 20, w = HALF - 44 - (i % 3) * 14;
+      el("line", { x1: s < 0 ? CX - 22 : CX + 22, x2: s < 0 ? CX - 22 - w : CX + 22 + w, y1: ly, y2: ly, stroke: "#d8c9b0", "stroke-width": 3, "stroke-linecap": "round" });
+    }
+  });
+  el("line", { x1: CX, x2: CX, y1: TOP, y2: BOT, stroke: "#c8b28c", "stroke-width": 2 });
+
+  // folding pages: outer (widest) first, then narrower ones on top
+  var PER = 12, pages = [];
+  var gPages = el("g", {});
+  for (var k = PER - 1; k >= 0; k--) {
+    [1, -1].forEach(function (s) {
+      var neck = 6 + k * 3.4, bulge = neck + 34 + k * 8;
+      var flat = [0, HALF, HALF, HALF, HALF, HALF, 0];
+      var fold = [0, neck, neck, bulge, neck, neck, 0];
+      var p = el("polygon", { fill: "#fbf3e4", stroke: "#b9a17c", "stroke-width": 1.4, "stroke-linejoin": "round", opacity: 0 }, gPages);
+      pages.push({ el: p, s: s, flat: flat, fold: fold });
+    });
+  }
+  function setPage(pg, t) {
+    var pts = [];
+    for (var i = 0; i < 7; i++) {
+      var x = pg.flat[i] + (pg.fold[i] - pg.flat[i]) * t;
+      pts.push((CX + pg.s * x).toFixed(1) + "," + Y[i]);
+    }
+    pg.el.setAttribute("points", pts.join(" "));
+    var shade = Math.sin(Math.PI * t);                      // darker mid-fold, like a turning page
+    pg.el.setAttribute("fill", "rgb(" + Math.round(251 - 26 * shade) + "," + Math.round(243 - 30 * shade) + "," + Math.round(228 - 40 * shade) + ")");
+  }
+
+  // flowers
+  var gFlowers = el("g", {});
+  var stems = [], blooms = [];
+  var F = [
+    { x: CX - 70, h: 120, lean: -40, c: "#f3b6a4" }, { x: CX - 40, h: 150, lean: -18, c: "#ffffff" },
+    { x: CX - 10, h: 165, lean: -4, c: "#e98a6b" },  { x: CX + 12, h: 172, lean: 6, c: "#ffffff" },
+    { x: CX + 40, h: 150, lean: 22, c: "#f6d27a" },  { x: CX + 68, h: 118, lean: 42, c: "#f3b6a4" },
+    { x: CX - 25, h: 135, lean: -30, c: "#ffffff" }, { x: CX + 28, h: 132, lean: 30, c: "#ffffff" }
+  ];
+  F.forEach(function (f) {
+    var x2 = f.x + f.lean, y2 = TOP + 10 - f.h;
+    var d = "M" + f.x + "," + (TOP + 40) + " Q" + (f.x + f.lean * 0.2) + "," + (TOP - f.h * 0.4) + " " + x2 + "," + y2;
+    var st = el("path", { d: d, fill: "none", stroke: "#6f8f5a", "stroke-width": 3, "stroke-linecap": "round" }, gFlowers);
+    var len = st.getTotalLength(); st.style.strokeDasharray = len; st.style.strokeDashoffset = len; stems.push({ el: st, len: len });
+    var b = el("g", { transform: "translate(" + x2 + "," + y2 + ") scale(0)" }, gFlowers);
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3;
+      el("circle", { cx: (Math.cos(a) * 9).toFixed(1), cy: (Math.sin(a) * 9).toFixed(1), r: 8, fill: f.c, stroke: "#d9b9a0", "stroke-width": 1 }, b);
+    }
+    el("circle", { cx: 0, cy: 0, r: 5.5, fill: "#e0a93b" }, b);
+    blooms.push({ el: b, x: x2, y: y2 });
+  });
+  // gypsophila dots
+  var dots = [];
+  for (var i = 0; i < 40; i++) {
+    var dx = CX + (Math.random() - 0.5) * 230, dy = TOP - 40 - Math.random() * 120;
+    dots.push(el("circle", { cx: dx.toFixed(1), cy: dy.toFixed(1), r: (2 + Math.random() * 2.5).toFixed(1), fill: "#fff", stroke: "#e2d4bf", "stroke-width": .8, opacity: 0 }, gFlowers));
+  }
+  // move flowers behind the folded pages so stems come out of the vase
+  svg.insertBefore(gFlowers, gPages);
+
+  // step 3: heart + sparkles
+  var gEnd = el("g", { opacity: 0 });
+  var heart = el("path", { d: "M0,10 C-22,-12 -40,8 0,36 C40,8 22,-12 0,10 Z", fill: "#d0703a", transform: "translate(" + (CX + 210) + ",70) scale(1.3)" }, gEnd);
+  var sparks = [[90, 120], [520, 200], [70, 330], [540, 400], [480, 60]].map(function (p) {
+    return el("path", { d: "M0,-14 L4,-4 L14,0 L4,4 L0,14 L-4,4 L-14,0 L-4,-4 Z", fill: "#c9a24a", transform: "translate(" + p[0] + "," + p[1] + ")" }, gEnd);
+  });
+
+  var steps = [document.getElementById("s1"), document.getElementById("s2"), document.getElementById("s3")];
+  function setStep(n) { steps.forEach(function (s, i) { s.classList.toggle("on", i === n); }); }
+
+  // timeline (seconds)
+  var FOLD_EACH = 0.42, FOLD_GAP = 0.2;
+  var FOLD_END = 0.6 + pages.length * FOLD_GAP + FOLD_EACH;  // ~6s
+  var FLOW_START = FOLD_END + 0.3, FLOW_END = FLOW_START + 3.2;
+  var END_START = FLOW_END + 0.2, LOOP = END_START + 3.8;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function back(t) { var c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+
+  var t0 = performance.now();
+  var FREEZE = new URLSearchParams(location.search).get("t"); FREEZE = FREEZE === null ? null : parseFloat(FREEZE);
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(now) {
+    var t = FREEZE !== null ? FREEZE : reduce ? END_START + 1 : ((now - t0) / 1000) % LOOP;
+    var fadeOut = t > LOOP - 0.6 ? 1 - (t - (LOOP - 0.6)) / 0.6 : 1;
+    gPages.setAttribute("opacity", fadeOut); gFlowers.setAttribute("opacity", fadeOut);
+
+    pages.forEach(function (pg, i) {
+      var local = clamp((t - 0.6 - i * FOLD_GAP) / FOLD_EACH);
+      pg.el.setAttribute("opacity", t < 0.6 + i * FOLD_GAP ? 0 : 1);
+      setPage(pg, ease(local));
+    });
+    stems.forEach(function (s, i) {
+      var local = clamp((t - FLOW_START - i * 0.18) / 1.2);
+      s.el.style.strokeDashoffset = s.len * (1 - ease(local));
+    });
+    blooms.forEach(function (b, i) {
+      var local = clamp((t - FLOW_START - 1.0 - i * 0.18) / 0.6);
+      b.el.setAttribute("transform", "translate(" + b.x + "," + b.y + ") scale(" + (local ? back(local) : 0).toFixed(3) + ")");
+    });
+    dots.forEach(function (d, i) { d.setAttribute("opacity", clamp((t - FLOW_START - 1.6 - i * 0.03) / 0.3)); });
+
+    var e = clamp((t - END_START) / 0.5) * fadeOut;
+    gEnd.setAttribute("opacity", e);
+    var pulse = 1.3 + 0.12 * Math.sin((t - END_START) * 6);
+    heart.setAttribute("transform", "translate(" + (CX + 210) + ",70) scale(" + (e ? pulse : 1.3).toFixed(3) + ")");
+    sparks.forEach(function (sp, i) { sp.setAttribute("opacity", 0.5 + 0.5 * Math.sin((t - END_START) * 5 + i)); });
+
+    setStep(t < FOLD_END ? 0 : t < END_START ? 1 : 2);
+    if (!reduce && FREEZE === null) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // full screen + keep the screen awake at the stand
+  var fs = document.getElementById("fs");
+  fs.addEventListener("click", function () {
+    var d = document.documentElement;
+    try { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) {}
+    fs.style.display = "none";
+  });
+  function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} }
+  wake(); document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+})();
+</script>
+</body>
+</html>
